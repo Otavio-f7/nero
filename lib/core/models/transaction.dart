@@ -1,5 +1,4 @@
 import 'package:isar_community/isar.dart';
-import 'package:nero/core/models/category.dart';
 
 part 'transaction.g.dart';
 
@@ -16,7 +15,7 @@ class Transaction {
   DateTime? date;
 
   @enumerated
-  Flow? flow;
+  Flow flow = Flow.exit;
 
 }
 

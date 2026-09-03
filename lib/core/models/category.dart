@@ -1,6 +1,6 @@
 import 'package:isar_community/isar.dart';
 
-part 'transactions.g.dart';
+part 'category.g.dart';
 
 @collection
 class Category {

@@ -1,5 +1,7 @@
 import 'package:isar_community/isar.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:nero/core/models/transaction.dart';
+import 'package:nero/core/models/category.dart';
 
 class IsarService {
   Future<void> init() async {
