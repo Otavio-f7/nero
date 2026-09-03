@@ -1,4 +1,6 @@
 
+import 'dart:io';
+
 import 'package:collection/collection.dart';
 import 'package:mobx/mobx.dart';
 import 'package:nero/features/transactions/domain/category_repository.dart';
@@ -7,9 +9,9 @@ import 'package:nero/features/transactions/domain/transactions_with_category.dar
 
 part 'transaction_store.g.dart';
 
-class TransactionStore = TransactionStoreBase with _$TransactionStoreBase;
+class TransactionStore = TransactionStoreBase with _$TransactionStore;
 
-abstract class TransactionStoreBase {
+abstract class TransactionStoreBase with Store{
   final TransactionRepository _transactionRepository;
   final CategoryRepository _categoryRepository;
 
@@ -17,6 +19,9 @@ abstract class TransactionStoreBase {
 
   @observable
   ObservableList<TransactionsWithCategory> transactions = ObservableList();
+
+  @observable
+  ObservableList<TransactionsWithCategory> filteredTransactions = ObservableList();
 
   @observable
   bool isLoading = false;
@@ -43,6 +48,32 @@ abstract class TransactionStoreBase {
   }
 
   Future<void> addTransaction(TransactionsWithCategory transaction) async {
-    final transactionsList = await _transactionRepository.getAllTransactions();
-    final categories = await _categoryRepository.getAllCategory();
+    try{
+      isLoading = true;
+      await _transactionRepository.saveTransaction(transaction.transaction);
+      transactions.add(transaction);
+    }catch(e){
+      errorMessage = e.toString();
+    } finally {
+      isLoading = false;
+    }
+  }
+
+  Future<void> filterTransactions(bool showAll, List<String>? categories, Map<DateTime, DateTime>? dateRange) async {
+    filteredTransactions = transactions;
+    if(showAll){
+      return;
+    }
+    if(categories != null ){
+      for(var filtercategory in categories!){
+        filteredTransactions = ObservableList.of(transactions.where((t)=> t.category?.name == filtercategory).toList());
+      }
+    }
+
+    if(dateRange != null){
+      filteredTransactions = ObservableList.of(filteredTransactions.where((t)=> t.transaction.date!.isAfter(dateRange.keys.first) && t.transaction.date!.isBefore(dateRange.values.first)).toList());
+    }
+
+
+  }
 }
